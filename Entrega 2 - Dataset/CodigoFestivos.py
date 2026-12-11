@@ -1,4 +1,3 @@
-
 import csv
 from datetime import date, timedelta
 
@@ -8,7 +7,6 @@ SALIDA = "festivos_aeropuertos.csv"
 INICIO = date(2026, 1, 1)
 FIN = date(2027, 12, 31)
 
-# código IATA -> (ciudad, código de comunidad autónoma)
 AEROPUERTOS = {
     "MAD": ("Madrid", "MD"),
     "BCN": ("Barcelona", "CT"),
@@ -26,7 +24,6 @@ AEROPUERTOS = {
 
 DIAS_SEMANA = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 
-
 def main():
     años = range(INICIO.year, FIN.year + 1)
     nacionales = holidays.Spain(years=años, language="es")
@@ -38,20 +35,16 @@ def main():
         def no_laborable(d):
             return d.weekday() >= 5 or d in festivos
 
-        # Días festivos ordenados, para calcular la distancia al más cercano
         lista_festivos = sorted(d for d in festivos if INICIO - timedelta(60) <= d <= FIN + timedelta(60))
 
         d = INICIO
         while d <= FIN:
             ayer, mañana = d - timedelta(1), d + timedelta(1)
             es_festivo = d in festivos
-            # Puente: día laborable entre un festivo y un fin de semana
-            # (lunes antes de un martes festivo, o viernes después de un jueves festivo)
             es_puente = not no_laborable(d) and (
                 (d.weekday() == 0 and mañana in festivos)
                 or (d.weekday() == 4 and ayer in festivos)
             )
-            # Fin de semana largo: el día forma parte de 3 o más días seguidos sin trabajar
             inicio_bloque = fin_bloque = d
             if no_laborable(d):
                 while no_laborable(inicio_bloque - timedelta(1)):
@@ -85,7 +78,6 @@ def main():
         w.writeheader()
         w.writerows(filas)
     print(f"Guardadas {len(filas)} filas en {SALIDA}")
-
 
 if __name__ == "__main__":
     main()

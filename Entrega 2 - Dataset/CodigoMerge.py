@@ -4,7 +4,6 @@ VUELOS = ["vuelos.csv", "vuelos_nuevos.csv"]
 FESTIVOS = "festivos_aeropuertos.csv"
 SALIDA = "vuelos_festivos.csv"
 
-# 1. Unir los dos CSV de vuelos (mismas columnas). Las filas corruptas se descartan.
 vuelos = pd.concat(
     [pd.read_csv(f, on_bad_lines="skip").assign(fuente=f) for f in VUELOS],
     ignore_index=True,
@@ -17,9 +16,8 @@ vuelos["dias_antelacion"] = (
     pd.to_datetime(vuelos["fecha"]) - pd.to_datetime(vuelos["fecha_consulta"])
 ).dt.days
 
-# 2. Festivos: se cruzan por fecha del vuelo con el aeropuerto de origen y el de destino.
 fest = pd.read_csv(FESTIVOS, encoding="utf-8-sig")
-comunes = ["fecha", "dia_semana", "es_fin_de_semana"]  # no dependen del aeropuerto
+comunes = ["fecha", "dia_semana", "es_fin_de_semana"]
 por_aeropuerto = [c for c in fest.columns if c not in comunes + ["aeropuerto"]]
 
 calendario = fest[comunes].drop_duplicates("fecha")
